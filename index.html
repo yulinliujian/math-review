@@ -1,4 +1,9 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
 <title>菜园保卫战</title>
 <meta name="claude:search" content="三年级数学上学期复习守菜园小游戏（北师大版）。孩子答题指挥蔬菜打跑害虫，带音效，练混合运算、小数、钟面方向、长度单位、搭配、图形观察和应用题，家长可以看每个知识点的掌握情况。">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -24,7 +29,10 @@ button:disabled{opacity:.4;cursor:default}
 .lawn span{position:absolute;bottom:8px;font-size:52px;line-height:1.2;display:inline-block}
 #house{left:2px}#hero{left:54px}
 #mon{left:calc(100% - 84px);animation:wiggle 2.4s ease-in-out infinite}
-#mon.creep{animation:creep 120s linear forwards}
+#mon.creep{animation:creep 60s linear forwards}
+#mon.eat{left:112px;animation:chomp .6s ease-in-out infinite}
+#hero{z-index:1}#mon{z-index:2}
+@keyframes chomp{50%{transform:translateX(-8px) rotate(-12deg)}}
 @keyframes wiggle{50%{transform:rotate(-6deg)}}
 #shot{left:104px;bottom:22px;font-size:28px;opacity:0}
 #shot.fly{animation:fly .45s ease-in forwards}
@@ -37,7 +45,7 @@ button:disabled{opacity:.4;cursor:default}
 .lv .m{width:52px;height:52px;flex:none}
 .big{display:flex;justify-content:center;align-items:end;font-size:56px}.big .art{width:110px;height:110px}
 @media(prefers-reduced-motion:reduce){#hero:not(.lunge){animation:none}}
-@keyframes creep{to{left:136px}}
+@keyframes creep{to{left:112px}}
 @keyframes fly{0%{left:104px;opacity:1}100%{left:var(--to);opacity:1;transform:rotate(540deg)}}
 @keyframes out{to{transform:translate(60px,-70px) rotate(200deg);opacity:0}}
 @keyframes recoil{40%{transform:translateX(-10px) scale(1.15)}}
@@ -58,6 +66,8 @@ svg{display:block;margin:8px auto;max-width:100%}
 table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px;border-bottom:1px solid var(--line)}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;700&display=swap">
+</head>
+<body>
 <main id="app"></main>
 <script>
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -179,15 +189,17 @@ const VEG={
  broccoli:`<path d="M40 56h20l5 34q-15 8-30 0z" fill="#b7df7a" ${out}/>${[[28,44,18],[72,44,18],[38,27,19],[63,27,19],[50,46,21]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${ball('green')}" ${out}/>`).join('')}${eyes(41,60,44)}${smile(50,58)}`,
  melon:`<circle cx="50" cy="54" r="40" fill="${ball('green')}" ${out}/><path d="M28 21q-12 28 2 64M50 14q-6 8 0 14M72 21q12 28-2 64" fill="none" stroke="#1d5e27" stroke-width="7" stroke-linecap="round"/>${eyes(39,62,49)}${smile(50,66)}`
 };
+const evil=(x1,x2,y)=>[x1,x2].map((x,i)=>{const d=i?-1:1;return `<path d="M ${x-9*d} ${y-8} L ${x+8*d} ${y} Q ${x+5*d} ${y+9} ${x-3*d} ${y+7} Q ${x-10*d} ${y+3} ${x-9*d} ${y-8}Z" fill="#ffe21f" stroke="${INK}" stroke-width="2"/><ellipse cx="${x+d}" cy="${y+2}" rx="2" ry="4.5" fill="#c4000c"/><path d="M ${x-11*d} ${y-13} L ${x+10*d} ${y-2}" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>`}).join('');
+const fangs=(x,y)=>`<path d="M ${x-15} ${y-1} Q ${x} ${y+4} ${x+15} ${y-1} Q ${x+9} ${y+17} ${x} ${y+17} Q ${x-9} ${y+17} ${x-15} ${y-1}Z" fill="#4a0508" stroke="${INK}" stroke-width="2"/><path d="M ${x-12} ${y+1} l3 8 3-7 3 5 3-5 3 5 3-5 3 7 3-8 Z M ${x-8} ${y+14} l3-6 3 6 M ${x+2} ${y+15} l3-6 3 5" fill="#fff" stroke="#fff" stroke-width=".8" stroke-linejoin="round"/>`;
 const feet=xs=>xs.map(x=>`<path d="M${x} 78l-5 14h-6" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`).join('');
 const PEST={
- worm:`${[[80,74,14],[64,68,16],[48,70,17]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${ball('lime')}" ${out}/>`).join('')}<path d="M22 28L14 12M40 28l6-16" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="54" r="25" fill="${ball('lime')}" ${out}/>${eyes(21,39,48,1)}${smile(29,64)}`,
- snail:`<path d="M8 88q4-20 16-22l62 16q6 8-6 8z" fill="${ball('yellow')}" ${out}/><circle cx="62" cy="56" r="28" fill="${ball('brown')}" ${out}/><path d="M62 56q10-4 8 8q-6 12-18 2q-10-16 8-24q22-4 22 18" fill="none" stroke="#5b3416" stroke-width="4" stroke-linecap="round"/><path d="M18 68L12 40M30 70l4-30" stroke="${INK}" stroke-width="4"/>${eyes(12,34,36,1)}`,
- ant:`${feet([34,56,76])}<ellipse cx="74" cy="66" rx="20" ry="17" fill="${ball('brown')}" ${out}/><circle cx="52" cy="66" r="12" fill="${ball('brown')}" ${out}/><path d="M22 30Q10 20 12 10M40 30q12-10 10-20" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="30" cy="52" r="23" fill="${ball('red')}" ${out}/>${eyes(21,39,47,1)}${smile(29,62)}`,
- hopper:`<path d="M62 62L84 26l10 62" fill="none" stroke="#2f7d32" stroke-width="7" stroke-linejoin="round"/>${feet([36,56])}<ellipse cx="60" cy="68" rx="32" ry="15" fill="${ball('lime')}" ${out}/><path d="M22 28Q22 8 44 6M36 28q10-18 30-14" fill="none" stroke="${INK}" stroke-width="2.5"/><ellipse cx="30" cy="50" rx="21" ry="24" fill="${ball('lime')}" ${out}/>${eyes(22,39,45,1)}${smile(29,62)}`,
- beetle:`${feet([34,56,78])}<path d="M28 76a32 36 0 0 1 64 0z" fill="${ball('purple')}" ${out}/><path d="M60 41v35" stroke="${INK}" stroke-width="2.5"/><path d="M18 36L8 20M36 34l6-18" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><circle cx="28" cy="58" r="22" fill="${ball('gray')}" ${out}/>${eyes(19,37,53,1)}${smile(27,68)}`,
- rat:`<path d="M82 74q20 2 12-30" fill="none" stroke="#d58a94" stroke-width="5" stroke-linecap="round"/>${feet([38,70])}<ellipse cx="58" cy="66" rx="32" ry="23" fill="${ball('gray')}" ${out}/><circle cx="20" cy="26" r="13" fill="#e8a0aa" ${out}/><circle cx="52" cy="28" r="13" fill="#e8a0aa" ${out}/><circle cx="35" cy="50" r="25" fill="${ball('gray')}" ${out}/>${eyes(26,44,45,1)}<circle cx="24" cy="62" r="5" fill="#e06a7a" ${out}/><path d="M32 68h11v8h-5v-6v6h-6z" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`,
- boar:`${feet([42,62,82])}<ellipse cx="60" cy="58" rx="36" ry="28" fill="${ball('brown')}" ${out}/><path d="M42 32l8-12 6 11 8-12 6 12 9-9 2 14" fill="#5b3416" ${out}/><path d="M12 36L8 14l20 12M46 28l14-16 2 24" fill="${ball('brown')}" ${out}/><circle cx="34" cy="52" r="28" fill="${ball('brown')}" ${out}/>${eyes(24,44,43,1)}<ellipse cx="31" cy="64" rx="15" ry="11" fill="#f0a9a0" ${out}/><path d="M26 61v6M37 61v6" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M17 68q-10-1-8-13M46 68q10-1 8-13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`
+ worm:`${[[80,74,14],[64,68,16],[48,70,17]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${ball('lime')}" ${out}/>`).join('')}<path d="M22 28L14 12M40 28l6-16" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="54" r="25" fill="${ball('lime')}" ${out}/>${evil(21,39,48)}${fangs(29,64)}`,
+ snail:`<path d="M8 88q4-20 16-22l62 16q6 8-6 8z" fill="${ball('yellow')}" ${out}/><circle cx="62" cy="56" r="28" fill="${ball('brown')}" ${out}/><path d="M62 56q10-4 8 8q-6 12-18 2q-10-16 8-24q22-4 22 18" fill="none" stroke="#5b3416" stroke-width="4" stroke-linecap="round"/><path d="M18 68L12 40M30 70l4-30" stroke="${INK}" stroke-width="4"/>${evil(12,34,36)}`,
+ ant:`${feet([34,56,76])}<ellipse cx="74" cy="66" rx="20" ry="17" fill="${ball('brown')}" ${out}/><circle cx="52" cy="66" r="12" fill="${ball('brown')}" ${out}/><path d="M22 30Q10 20 12 10M40 30q12-10 10-20" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="30" cy="52" r="23" fill="${ball('red')}" ${out}/>${evil(21,39,47)}${fangs(29,62)}`,
+ hopper:`<path d="M62 62L84 26l10 62" fill="none" stroke="#2f7d32" stroke-width="7" stroke-linejoin="round"/>${feet([36,56])}<ellipse cx="60" cy="68" rx="32" ry="15" fill="${ball('lime')}" ${out}/><path d="M22 28Q22 8 44 6M36 28q10-18 30-14" fill="none" stroke="${INK}" stroke-width="2.5"/><ellipse cx="30" cy="50" rx="21" ry="24" fill="${ball('lime')}" ${out}/>${evil(22,39,45)}${fangs(29,62)}`,
+ beetle:`${feet([34,56,78])}<path d="M28 76a32 36 0 0 1 64 0z" fill="${ball('purple')}" ${out}/><path d="M60 41v35" stroke="${INK}" stroke-width="2.5"/><path d="M18 36L8 20M36 34l6-18" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><circle cx="28" cy="58" r="22" fill="${ball('gray')}" ${out}/>${evil(19,37,53)}${fangs(27,68)}`,
+ rat:`<path d="M82 74q20 2 12-30" fill="none" stroke="#d58a94" stroke-width="5" stroke-linecap="round"/>${feet([38,70])}<ellipse cx="58" cy="66" rx="32" ry="23" fill="${ball('gray')}" ${out}/><circle cx="20" cy="26" r="13" fill="#e8a0aa" ${out}/><circle cx="52" cy="28" r="13" fill="#e8a0aa" ${out}/><circle cx="35" cy="50" r="25" fill="${ball('gray')}" ${out}/>${evil(26,44,45)}<circle cx="24" cy="62" r="5" fill="#e06a7a" ${out}/><path d="M32 68h11v8h-5v-6v6h-6z" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`,
+ boar:`${feet([42,62,82])}<ellipse cx="60" cy="58" rx="36" ry="28" fill="${ball('brown')}" ${out}/><path d="M42 32l8-12 6 11 8-12 6 12 9-9 2 14" fill="#5b3416" ${out}/><path d="M12 36L8 14l20 12M46 28l14-16 2 24" fill="${ball('brown')}" ${out}/><circle cx="34" cy="52" r="28" fill="${ball('brown')}" ${out}/>${evil(24,44,43)}<ellipse cx="31" cy="64" rx="15" ry="11" fill="#f0a9a0" ${out}/><path d="M26 61v6M37 61v6" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M17 68q-10-1-8-13M46 68q10-1 8-13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`
 };
 const veg=k=>svgWrap(VEG[k],'蔬菜守卫'), pest=k=>svgWrap(PEST[k],'捣蛋害虫');
 const HOUSE=svgWrap(`<rect x="18" y="46" width="64" height="46" fill="#ffe2b0" ${out}/><path d="M6 50L50 10l44 40z" fill="${ball('red')}" ${out}/><rect x="42" y="62" width="18" height="30" fill="#9a6b3f" ${out}/><rect x="24" y="58" width="13" height="13" fill="#9fd8ff" ${out}/>`,'小屋');
@@ -223,6 +235,24 @@ function reward(){
  burst((lucky?(fast?'又快又幸运！':'幸运掉落！'):'手真快！')+' +'+got,lucky?26:12);
  play('coin');
 }
+const bgm=new Audio();bgm.loop=true;bgm.volume=.3;
+function idb(mode,fn){return new Promise((ok,no)=>{const r=indexedDB.open('veggarden',1);
+ r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onerror=()=>no(r.error);
+ r.onsuccess=()=>{const t=r.result.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=()=>ok(q.result);t.onerror=()=>no(t.error)}})}
+function setBgm(blob){if(bgm.src)URL.revokeObjectURL(bgm.src);bgm.src=URL.createObjectURL(blob)}
+const BGM_VOL=.3;let duckTimer;
+function duck(ms){bgm.volume=.04;clearTimeout(duckTimer);duckTimer=setTimeout(()=>bgm.volume=BGM_VOL,ms)}
+bgm.src='BGM.mp3';
+function syncBgm(){if(!bgm.src)return;if(save.mute||document.hidden)bgm.pause();else bgm.play().catch(()=>{})}
+try{idb('readonly',o=>o.get('bgm')).then(b=>{if(b){setBgm(b);syncBgm()}}).catch(()=>{})}catch(e){}
+document.addEventListener('click',syncBgm);
+document.addEventListener('visibilitychange',syncBgm);
+function chooseBgm(input){
+ const f=input.files[0];if(!f)return;
+ setBgm(f);save.mute=false;store();syncBgm();
+ const done=t=>{if(el('bgmTip'))el('bgmTip').textContent=t};
+ idb('readwrite',o=>o.put(f,'bgm')).then(()=>done('背景音乐已设置好，下次打开还在。')).catch(()=>done('背景音乐已开始播放，但这台设备无法保存，下次要重新选。'));
+}
 function burst(text,n){
  const d=document.createElement('div');d.id='burst';d.setAttribute('role','status');
  d.innerHTML=`<b>${text}</b>`+Array.from({length:n},()=>`<i style="--x:${R(-170,170)}px;--y:${R(-220,260)}px">🪙</i>`).join('');
@@ -236,17 +266,18 @@ function tone(f,t,d,type='square',vol=.12,to){
  o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d);
 }
 const SFX={
- coin:()=>[988,1319,988,1319,1568].forEach((f,i)=>tone(f,.25+i*.07,.12,'square',.08)),
+ munch:()=>[0,.12].forEach(t=>tone(160,t,.09,'sawtooth',.14,60)),
+ coin:()=>[988,1319,988,1319,1568].forEach((f,i)=>tone(f,.25+i*.09,.18,'square',.3)),
  tap:()=>tone(660,0,.07,'sine'),
  shoot:()=>tone(300,0,.18,'square',.1,900),
- hit:()=>{tone(180,.4,.2,'sawtooth',.18,50);tone(880,.5,.12,'sine')},
+ hit:()=>{tone(220,.35,.3,'sawtooth',.5,45);tone(110,.35,.3,'square',.35,40);tone(880,.45,.18,'triangle',.4)},
  combo:()=>[784,988,1319].forEach((f,i)=>tone(f,.55+i*.07,.1,'triangle')),
  oops:()=>{tone(330,0,.15,'triangle',.15);tone(247,.14,.25,'triangle',.15)},
  win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.13,.22,'triangle',.18))
 };
 function play(n){
  if(save.mute)return;
- try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();SFX[n]()}catch(e){}
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();if(n==='hit'||n==='coin')duck(n==='coin'?1500:1000);SFX[n]()}catch(e){}
 }
 const muteBtn=()=>`<button id="mute" aria-pressed="${!save.mute}">${save.mute?'🔇 声音关':'🔊 声音开'}</button>`;
 const bindMute=()=>{el('mute').onclick=e=>{save.mute=!save.mute;store();e.target.textContent=save.mute?'🔇 声音关':'🔊 声音开';e.target.setAttribute('aria-pressed',!save.mute);play('tap')}};
@@ -255,9 +286,10 @@ function home(){
  const total=save.stars.reduce((a,b)=>a+(b||0),0);
  app.innerHTML=`<div class="top"><h1>菜园保卫战</h1>${muteBtn()}</div><p class="purse">🪙 ${save.coins||0} 金币</p><p>派出蔬菜，赶跑 7 片菜地的害虫！ <span class="stars">★ ${total} / 21</span></p>
  <div class="map">${LV.map((l,i)=>`<button class="lv" data-i="${i}"><span class="m">${veg(l.v)}</span><div><b>${l.name}</b><span class="sub">${l.skill}</span></div><span class="stars">${'★'.repeat(save.stars[i]||0)}${'☆'.repeat(3-(save.stars[i]||0))}</span></button>`).join('')}</div>
- <button id="rep">家长看这里：掌握情况</button> <button id="chal" aria-pressed="${!!save.chal}">挑战模式：${save.chal?'开（害虫慢慢爬）':'关'}</button>`;
+ <button id="rep">家长看这里：掌握情况</button> <button id="chal" aria-pressed="${!save.calm}">害虫啃菜：${save.calm?'关（不会靠近）':'开'}</button>`;
+ app.insertAdjacentHTML('beforeend',`<div class="card"><label for="bgmFile">🎵 选择背景音乐（从这台设备里选）</label><br><input type="file" id="bgmFile" accept="audio/*" style="max-width:100%"><p class="sub" id="bgmTip" role="status"></p></div>`);el('bgmFile').onchange=e=>chooseBgm(e.target);
  app.querySelectorAll('.lv').forEach(b=>b.onclick=()=>{play('tap');start(+b.dataset.i)});
- el('rep').onclick=report;bindMute();el('chal').onclick=()=>{save.chal=!save.chal;store();play('tap');home()};
+ el('rep').onclick=report;bindMute();el('chal').onclick=()=>{save.calm=!save.calm;store();play('tap');home()};
 }
 function report(){
  app.innerHTML=`<h2>掌握情况</h2><p class="sub">“一次答对”指没有看提示就答对。记录只保存在这台设备上。</p><div class="card"><table><tr><th>知识点</th><th>一次答对</th><th>建议</th></tr>${LV.map((l,i)=>{const s=save.stat[i];if(!s)return `<tr><td>${l.skill}</td><td>—</td><td>还没玩</td></tr>`;const r=s.ok/s.n;return `<tr><td>${l.skill}</td><td>${s.ok}/${s.n}</td><td>${r>=.8?'掌握不错':r>=.6?'再练一次':'陪他讲一讲'}</td></tr>`}).join('')}</table></div><button id="back">回地图</button>`;
@@ -265,7 +297,8 @@ function report(){
 }
 function start(i){
  const g=LV[i].g;save.queue=save.queue||[];let q=(save.queue[i]||[]).filter(n=>n<g.length);
- if(q.length<N)q=q.concat(mix(g.map((_,n)=>n).filter(n=>!q.includes(n))));
+ /* 题型少于 5 个的关卡要多补几轮，保证凑够 5 题 */
+ while(q.length<N){const rest=g.map((_,n)=>n).filter(n=>!q.includes(n));q=q.concat(mix(rest.length?rest:g.map((_,n)=>n)))}
  const use=q.slice(0,N);save.queue[i]=q.slice(N);store();
  S={i,qs:mix(use).map(n=>g[n]()),k:0,first:0,combo:0,coins:0,gap:(S&&S.gap)??LUCK_GAP};
  ask();
@@ -273,16 +306,38 @@ function start(i){
 function ask(){
  const l=LV[S.i],q=S.qs[S.k];S.tries=0;S.t0=Date.now();S.typed='';S.lock=false;
  app.innerHTML=`<div class="top"><button id="back">← 地图</button><span class="purse" id="purse">🪙 ${save.coins||0}</span>${muteBtn()}</div><h2>${l.name} · 第 ${S.k+1}/${N} 只害虫</h2>
- <div class="lawn" aria-hidden="true"><span id="house">${HOUSE}</span><span id="hero">${veg(l.v)}</span><span id="shot">${veg(l.v)}</span><span id="mon" class="${save.chal?'creep':''}">${pest(l.m)}</span></div>
+ <div class="lawn" aria-hidden="true"><span id="house">${HOUSE}</span><span id="hero">${veg(l.v)}</span><span id="shot">${veg(l.v)}</span><span id="mon" class="${save.calm?'':'creep'}">${pest(l.m)}</span></div>
  <div class="hp" aria-label="还剩的害虫"><i style="width:${100*(N-S.k)/N}%"></i></div>
  <div class="card"><p class="q">${q.q}</p>${q.svg||''}
  ${q.opts?`<div class="opts">${q.opts.map(o=>`<button data-v="${o}">${o}</button>`).join('')}</div>`
  :`<div class="screen" id="scr">？ ${q.unit}</div><div class="pad">${[1,2,3,4,5,6,7,8,9,'擦掉',0].map(k=>`<button data-k="${k}">${k}</button>`).join('')}<button class="primary" id="go">出招</button></div>`}
  </div><p class="msg" id="msg" role="status">${S.combo>1?'🔥 连对 '+S.combo+' 题！':''}</p>`;
- el('back').onclick=home;bindMute();
+ el('back').onclick=home;bindMute();startEating();
  app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>judge(b.dataset.v,b));
  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>type(b.dataset.k));
  if(el('go'))el('go').onclick=()=>judge(S.typed);
+}
+/* 害虫 60 秒爬到跟前，之后每 4 秒啃一口；答对就赶走 */
+const ARRIVE=60000,BITE=4000,BITES=[[92,42,17],[84,72,18],[76,18,19],[64,52,19],[58,86,21],[50,26,18]];
+let eatTimer;
+function startEating(){
+ clearTimeout(eatTimer);if(save.calm)return;
+ const me=S,k=S.k;let n=0;
+ const here=()=>S===me&&S.k===k&&!S.lock&&el('mon');
+ const bite=()=>{
+  if(!here())return;
+  const svg=el('hero').querySelector('svg');
+  if(!svg.querySelector('mask')){
+   const body=svg.innerHTML;
+   svg.innerHTML=`<mask id="bite" maskUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="140"><rect x="-20" y="-20" width="140" height="140" fill="#fff"/></mask><g mask="url(#bite)">${body}</g>`;
+  }
+  const[x,y,r]=BITES[n++];
+  svg.querySelector('mask').insertAdjacentHTML('beforeend',`<circle cx="${x}" cy="${y}" r="${r}"/>`);
+  play('munch');
+  el('msg').textContent=n<BITES.length?'害虫在啃菜啦！算出来就能赶走它。':'别着急，慢慢算，答对还能赶走它。';
+  if(n<BITES.length)eatTimer=setTimeout(bite,BITE);else el('mon').className='';
+ };
+ eatTimer=setTimeout(()=>{if(!here())return;el('mon').className='eat';bite()},ARRIVE);
 }
 function type(k){
  if(S.lock)return;
@@ -294,7 +349,7 @@ function anim(id,c){const e=el(id);e.classList.remove(c);void e.offsetWidth;e.cl
 function judge(v,btn){
  if(S.lock||v==='')return;const q=S.qs[S.k];S.tries++;
  if(v===q.a){
-  S.lock=true;if(S.tries===1){S.first++;S.combo++}
+  S.lock=true;clearTimeout(eatTimer);if(S.tries===1){S.first++;S.combo++}
   const lawn=app.querySelector('.lawn'),mon=el('mon'),x=mon.offsetLeft;
   mon.style.left=x+'px';
   lawn.style.setProperty('--to',x+'px');anim('hero','lunge');el('shot').classList.add('fly');mon.className='hit';
@@ -317,4 +372,5 @@ function win(){
 home();
 </script>
 
-</body></html>
+</body>
+</html>
